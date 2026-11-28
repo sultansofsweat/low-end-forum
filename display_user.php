@@ -79,12 +79,12 @@
 		}
 	}
 	
-	foreach($forum_post_count as $forum_id=>$post_count)
+	foreach($forum_post_count as $forum_id=>$f_post_count)
 	{
-		if($post_count > $active_forum["Posts"])
+		if($f_post_count > $active_forum["Posts"])
 		{
 			$active_forum["ID"]=$forum_id;
-			$active_forum["Posts"]=$post_count;
+			$active_forum["Posts"]=$f_post_count;
 		}
 	}
 	
