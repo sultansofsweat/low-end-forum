@@ -10,7 +10,7 @@
 	
 	$forum_logo=get_forum_logo();
 	
-	$init=get_initialization_status();
+	$init=get_initialization_status(true);
 	
 	if($init !== true || empty($_SESSION['user_id']))
 	{

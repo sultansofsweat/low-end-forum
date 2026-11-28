@@ -38,7 +38,7 @@
 Please make sure to read the release notes on Github for further actions required!</p>
 <hr>
 <?php
-	echo("<pre>LOW END FORUM SOFTWARE UPGRADE - VERSION 1.3\n\n");
+	echo("<pre>LOW END FORUM SOFTWARE UPGRADE - VERSION 1.3a\n\n");
 	echo("Checking for presence of emoticon directory...");
 	$emoticon_dir_exists=false;
 	if(file_exists("/var/www/lef-db/emoticons") && is_dir("/var/www/lef-db/emoticons"))
@@ -108,7 +108,7 @@ Please make sure to read the release notes on Github for further actions require
 			$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READWRITE);
 			$query=$db->prepare("INSERT INTO settings(name,value) VALUES (?,?)");
 			$query->bindValue(1,"emoticons",SQLITE3_TEXT);
-			$query->bindValue(2,serialize($emoticon_list),SQLITE3_TEXT);
+			$query->bindValue(2,$emoticon_list,SQLITE3_TEXT);
 			$debug=$query->execute();
 			$query->close();
 			$db->close();

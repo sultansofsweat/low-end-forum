@@ -159,9 +159,9 @@
 		return get_setting("forum_logo");
 	}
 	
-	function get_initialization_status()
+	function get_initialization_status($bypass_update=false)
 	{
-		if(get_setting("initialized") == "NO" || file_exists("update_software.php"))
+		if(get_setting("initialized") == "NO" || (file_exists("update_software.php") && $bypass_update === false))
 		{
 			return false;
 		}
