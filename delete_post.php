@@ -117,7 +117,7 @@
 		
 		if($good === true)
 		{
-			die("<p><b>Post deleted <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_topic.php?topic_id=$topic_id\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the topic.</p>");
+			echo("<p><b>Post deleted <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_topic.php?topic_id=$topic_id\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the topic.</p>");
 			die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_topic.php?topic_id=$topic_id\"; },5000)</script>");
 		}
 		else

@@ -108,7 +108,7 @@
 			
 			if($good === true)
 			{
-				die("<p><b>Reply creation <span style=\"color:#00FF00;\">SUCCESSFUL</span></b>. You can <a href=\"view_pm.php?thread_id=$thread_id\">go back to the thread</a>, <a href=\"private_messages.php\">go back to your inbox</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the thread.</p>");
+				echo("<p><b>Reply creation <span style=\"color:#00FF00;\">SUCCESSFUL</span></b>. You can <a href=\"view_pm.php?thread_id=$thread_id\">go back to the thread</a>, <a href=\"private_messages.php\">go back to your inbox</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the thread.</p>");
 				die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_pm.php?thread_id=$thread_id\"; },5000)</script>");
 			}
 			else
