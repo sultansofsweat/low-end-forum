@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	record_activity("Poll edit page");
 	
 	$poll_id=0;
@@ -120,11 +125,13 @@
 		{
 			if($formal === true)
 			{
-				die("<p><b>Poll closed <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_formal_poll.php?id=$poll_id\">view the poll</a>, <a href=\"view_topic.php?topic_id=" . $poll_info["Topic"] . "\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.</p>");
+				echo("<p><b>Poll closed <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_formal_poll.php?id=$poll_id\">view the poll</a>, <a href=\"view_topic.php?topic_id=" . $poll_info["Topic"] . "\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the poll.</p>");
+				die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_formal_poll.php?id=$poll_id\"; },5000)</script>");
 			}
 			else
 			{
-				die("<p><b>Poll closed <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_informal_poll.php?id=$poll_id\">view the poll</a>, <a href=\"view_topic.php?topic_id=" . $poll_info["Topic"] . "\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.</p>");
+				echo("<p><b>Poll closed <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_informal_poll.php?id=$poll_id\">view the poll</a>, <a href=\"view_topic.php?topic_id=" . $poll_info["Topic"] . "\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the poll.</p>");
+				die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_informal_poll.php?id=$poll_id\"; },5000)</script>");
 			}
 		}
 		else

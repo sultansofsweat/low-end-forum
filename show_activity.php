@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	function sort_users($a,$b)
 	{
 		global $activity;
@@ -102,6 +107,7 @@
 </table>
 <h2>Forum User List</h2>
 <p>Users are sorted by <b>last log on time</b>.</p>
+<p>Display guests? <b><?php if(!empty($_GET['hide_guests'])) { echo("<a href=\"show_activity.php?hide_guests=0\">YES</a>"); } else { echo("YES"); } ?></b> | <b><?php if(empty($_GET['hide_guests'])) { echo("<a href=\"show_activity.php?hide_guests=1\">NO</a>"); } else { echo("NO"); } ?></p>
 <table>
 <tr>
 <th>User</th>
@@ -111,6 +117,10 @@
 <?php
 	foreach($activity as $a)
 	{
+		if(!empty($_GET['hide_guests']) && empty($a["User"]))
+		{
+			continue;
+		}
 		echo("<tr>");
 		echo("<td style=\"text-align:center;\">");
 		if(!empty($a["User"]))

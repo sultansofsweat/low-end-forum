@@ -106,7 +106,8 @@
 		
 		if($registered === true)
 		{
-			die("<p><span style=\"color:#00FF00;\">Registration <b>SUCCESSFUL</b></span>: you are now registered as <b>$username</b>. <a href=\"login.php\">Click here</a> to log in.</p>");
+			echo("<p><span style=\"color:#00FF00;\">Registration <b>SUCCESSFUL</b></span>: you are now registered as <b>$username</b>. <a href=\"login.php\">Click here</a> to log in.</p>");
+			die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"login.php\"; },5000)</script>");
 		}
 		else
 		{

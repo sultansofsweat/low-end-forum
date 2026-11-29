@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	record_activity("Private messaging system");
 	
 	$user_list=array();
@@ -98,7 +103,8 @@
 			
 			if(!empty($thread_id))
 			{
-				die("<p><b>Private message sent <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_pm.php?thread_id=$thread_id\">view the sent message</a>, <a href=\"private_messages.php\">go back to all your PMs</a>, or <a href=\"index.php\">go home</a>.</p>");
+				echo("<p><b>Private message sent <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_pm.php?thread_id=$thread_id\">view the sent message</a>, <a href=\"private_messages.php\">go back to all your PMs</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the new PM thread.</p>");
+				die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_pm.php?thread_id=$thread_id\"; },5000)</script>");
 			}
 			else
 			{

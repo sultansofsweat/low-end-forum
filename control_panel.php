@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	record_activity("Control Panel");
 	
 	$forum_name=get_forum_name();
@@ -612,12 +617,16 @@
 			$db->close();
 			break;
 		}
-		die("<p>Settings have been updated. <a href=\"control_panel.php\">Click here</a> to proceed.</p>");
+		if(empty($_SESSION['page_url']))
+		{
+			$_SESSION['page_url']="control_panel.php";
+		}
+		die("<p>Settings have been updated. <a href=\"" . $_SESSION['page_url'] . "\">Click here</a> to proceed.</p>");
 	}
 ?>
 <html>
 <head>
-<title><?php echo $forum_name; ?> - Index</title>
+<title><?php echo $forum_name; ?> - Control Panel</title>
 <link rel="stylesheet" href="<?php echo $stylesheet; ?>">
 </head>
 <body>

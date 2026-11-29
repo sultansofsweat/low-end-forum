@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	record_activity("Topic creation page");
 	
 	$forum_id=0;
@@ -129,11 +134,13 @@
 				{
 					if($forum_id == PHP_INT_MAX)
 					{
-						die("<p><b>Topic creation <span style=\"color:#00FF00;\">SUCCESSFUL</span></b>. You can <a href=\"view_global_topic.php?topic_id=$topic_id\">view the new topic</a>, or <a href=\"index.php\">go home</a>.</p>");
+						echo("<p><b>Topic creation <span style=\"color:#00FF00;\">SUCCESSFUL</span></b>. You can <a href=\"view_global_topic.php?topic_id=$topic_id\">view the new topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the topic.</p>");
+						die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_global_topic.php?topic_id=$topic_id\"; },5000)</script>");
 					}
 					else
 					{
-						die("<p><b>Topic creation <span style=\"color:#00FF00;\">SUCCESSFUL</span></b>. You can <a href=\"view_topic.php?topic_id=$topic_id\">view the new topic</a>, <a href=\"view_forum.php?forum_id=$forum_id\">go back to the last viewed forum</a>, or <a href=\"index.php\">go home</a>.</p>");
+						echo("<p><b>Topic creation <span style=\"color:#00FF00;\">SUCCESSFUL</span></b>. You can <a href=\"view_topic.php?topic_id=$topic_id\">view the new topic</a>, <a href=\"view_forum.php?forum_id=$forum_id\">go back to the last viewed forum</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the topic.</p>");
+						die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_topic.php?topic_id=$topic_id\"; },5000)</script>");
 					}
 				}
 				else

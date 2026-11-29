@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	record_activity("Post deletion page");
 	
 	$topic_id=0;
@@ -11,10 +16,6 @@
 	$body="";
 	
 	$is_moderator=false;
-	
-	/*$global_topics=array();
-	$pinned_topic=array();
-	$topics=array();*/
 	
 	$forum_name=get_forum_name();
 	$stylesheet=get_stylesheet();
@@ -57,22 +58,6 @@
 	
 	$topic_info=get_topic($topic_id,true);
 	
-	/*$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
-			
-	$query=$db->prepare("SELECT id,modlevel,modoverride FROM forums");
-	$results=$query->execute();
-	while($result=$results->fetchArray(SQLITE3_ASSOC))
-	{
-		if($user_level >= $result["ModLevel"] || in_array($_SESSION['user_id'],unserialize($result["ModOverride"])))
-		{
-			$is_moderator=true;;
-		}
-	}
-	$results->finalize();
-	$query->close();
-	
-	$db->close();*/
-	
 	if($user_level >= 8)
 	{
 		$is_moderator=true;
@@ -112,7 +97,8 @@
 		
 		if($good === true)
 		{
-			die("<p><b>Post restored <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_global_topic.php?topic_id=$topic_id\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.</p>");
+			echo("<p><b>Post restored <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_global_topic.php?topic_id=$topic_id\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the topic.</p>");
+			die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_global_topic.php?topic_id=$topic_id\"; },5000)</script>");
 		}
 		else
 		{

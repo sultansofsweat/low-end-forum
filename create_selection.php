@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_POST['s']))
+	{
+		$_SESSION['page_url']=get_url();
+	}
+	
 	record_activity("Selector creation page");
 	
 	$topic_id=0;
@@ -112,7 +117,8 @@
 			
 			if(!empty($select_id))
 			{
-				die("<p><b>Option selector created <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_topic.php?topic_id=$topic_id\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.</p>");
+				die("<p><b>Option selector created <span style=\"color:#00FF00;\">SUCCESSFULLY</span></b>. You can <a href=\"view_topic.php?topic_id=$topic_id\">go back to the topic</a>, or <a href=\"index.php\">go home</a>.<br>After five seconds, you will be automatically redirected to the topic.</p>");
+				die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"view_topic.php?topic_id=$topic_id\"; },5000)</script>");
 			}
 			else
 			{

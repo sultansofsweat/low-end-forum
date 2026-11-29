@@ -54,7 +54,12 @@
 		
 		if($logged_on === true)
 		{
-			die("<p><span style=\"color:#00FF00;\">Log on <b>SUCCESSFUL</b></span>: you are now logged in as <b>$username</b>. <a href=\"index.php\">Click here</a> to proceed.</p>");
+			if(empty($_SESSION['page_url']))
+			{
+				$_SESSION['page_url']="index.php";
+			}
+			echo("<p><span style=\"color:#00FF00;\">Log on <b>SUCCESSFUL</b></span>: you are now logged in as <b>$username</b>. <a href=\"" . $_SESSION['page_url'] . "\">Click here</a> to proceed.</p>");
+			die("<script type=\"text/javascript\">setTimeout(function() { window.location = \"" . $_SESSION['page_url'] . "\"; },5000)</script>");
 		}
 		else
 		{

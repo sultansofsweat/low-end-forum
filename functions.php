@@ -20,6 +20,13 @@
 		return($value);
 	}
 	
+	function get_url()
+	{
+		$url=explode("/",$_SERVER['REQUEST_URI']);
+		
+		return array_pop($url);
+	}
+	
 	function get_user($user_id)
 	{
 		$user_details=array();
@@ -304,6 +311,12 @@
 	{
 		if(!empty($_SESSION['user_id']))
 		{
+			echo("<table>");
+			echo("<tr>");
+			echo("<td><span style=\"text-decoration:line-through;\">View unanswered topics</span> | <span style=\"text-decoration:line-through;\">View new posts</span> | <span style=\"text-decoration:line-through;\">View unread posts</span> | <span style=\"text-decoration:line-through;\">Mark everything as read</span></td>");
+			echo("</tr>");
+			echo("</table>");
+			echo("<p></p>");
 			if(get_user_level($_SESSION['user_id']) > 0)
 			{
 				$forumgroups=array();

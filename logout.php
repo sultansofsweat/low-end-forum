@@ -3,6 +3,11 @@
 	
 	require("functions.php");
 	
+	if(empty($_SESSION['page_url']))
+	{
+		$_SESSION['page_url']="index.php";
+	}
+	
 	record_activity("User logoff page");
 	
 	$forum_name=get_forum_name();
@@ -36,7 +41,7 @@
 <h2>Sign Off</h2>
 <form method="post" action="logout.php">
 <input type="hidden" name="s" value="y">
-<input type="submit" value="Confirm log out"><br><input type="button" value="Cancel" onclick="window.location.href = 'index.php'">
+<input type="submit" value="Confirm log out"><br><input type="button" value="Cancel" onclick="window.location.href = '<?php echo $_SESSION['page_url']; ?>'">
 </form>
 </body>
 </html>
