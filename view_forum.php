@@ -229,6 +229,7 @@
 			if(!empty($forum_info["PinnedTopic"]) && !empty($topics[$forum_info["PinnedTopic"]]))
 			{
 				$pinned_topic=$topics[$forum_info["PinnedTopic"]];
+				$pinned_topic["ID"]=$forum_info["PinnedTopic"];
 				unset($topics[$forum_info["PinnedTopic"]]);
 			}
 			
@@ -389,7 +390,7 @@
 					echo("<img src=\"lock.gif\" alt=\"locked\" style=\"border:0px;\">");
 				}
 				echo("</td>");
-				echo("<td style=\"background-color:$bgcolour\"><b>" . $topic["Name"] . "</b><br>Created by " . display_username($topic["Creator"]) . " on " . print_date($topic["Created"]) . "<br>View topic: <a href=\"view_global_topic.php?topic_id=$topic_id\">From top</a> | <a href=\"view_global_topic.php?topic_id=$topic_id&unread=y\">From last read post</a> | <a href=\"view_global_topic.php?topic_id=$topic_id&last_post=y\">From last post</a></td>");
+				echo("<td style=\"background-color:$bgcolour\"><b><a href=\"view_global_topic.php?topic_id=$topic_id\">" . $topic["Name"] . "</a></b><br>Created by " . display_username($topic["Creator"]) . " on " . print_date($topic["Created"]) . "<br>View topic: <a href=\"view_global_topic.php?topic_id=$topic_id\">From top</a> | <a href=\"view_global_topic.php?topic_id=$topic_id&unread=y\">From last read post</a> | <a href=\"view_global_topic.php?topic_id=$topic_id&last_post=y\">From last post</a></td>");
 				echo("<td style=\"background-color:$bgcolour text-align:center; vertical-align:middle;\">" . $topic["PostCount"] . "</td>");
 				echo("<td style=\"background-color:$bgcolour\">");
 				display_last_post($topic_id,true);
@@ -429,7 +430,7 @@
 				echo("<img src=\"lock.gif\" alt=\"locked\" style=\"border:0px;\">");
 			}
 			echo("</td>");
-			echo("<td style=\"background-color:$bgcolour\"><b>" . $pinned_topic["Name"] . "</b><br>Created by " . display_username($pinned_topic["Creator"]) . " on " . print_date($pinned_topic["Created"]) . "<br>View topic: <a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "\">From top</a> | <a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "&unread=y\">From last read post</a> | <a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "&last_post=y\">From last post</a></td>");
+			echo("<td style=\"background-color:$bgcolour\"><b><a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "\">" . $pinned_topic["Name"] . "</a></b><br>Created by " . display_username($pinned_topic["Creator"]) . " on " . print_date($pinned_topic["Created"]) . "<br>View topic: <a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "\">From top</a> | <a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "&unread=y\">From last read post</a> | <a href=\"view_topic.php?topic_id=" . $pinned_topic["ID"] . "&last_post=y\">From last post</a></td>");
 			echo("<td style=\"background-color:$bgcolour text-align:center; vertical-align:middle;\">" . $pinned_topic["PostCount"] . "</td>");
 			echo("<td style=\"background-color:$bgcolour\">");
 			display_last_post($pinned_topic["ID"]);
@@ -467,7 +468,7 @@
 					echo("<img src=\"lock.gif\" alt=\"locked\" style=\"border:0px;\">");
 				}
 				echo("</td>");
-				echo("<td style=\"background-color:$bgcolour\"><b>" . $topic["Name"] . "</b><br>Created by " . display_username($topic["Creator"]) . " on " . print_date($topic["Created"]) . "<br>View topic: <a href=\"view_topic.php?topic_id=$topic_id\">From top</a> | <a href=\"view_topic.php?topic_id=$topic_id&unread=y\">From last read post</a> | <a href=\"view_topic.php?topic_id=$topic_id&last_post=y\">From last post</a></td>");
+				echo("<td style=\"background-color:$bgcolour\"><b><a href=\"view_topic.php?topic_id=$topic_id\">" . $topic["Name"] . "</a></b><br>Created by " . display_username($topic["Creator"]) . " on " . print_date($topic["Created"]) . "<br>View topic: <a href=\"view_topic.php?topic_id=$topic_id\">From top</a> | <a href=\"view_topic.php?topic_id=$topic_id&unread=y\">From last read post</a> | <a href=\"view_topic.php?topic_id=$topic_id&last_post=y\">From last post</a></td>");
 				echo("<td style=\"background-color:$bgcolour text-align:center; vertical-align:middle;\">" . $topic["PostCount"] . "</td>");
 				echo("<td style=\"background-color:$bgcolour\">");
 				display_last_post($topic_id);
