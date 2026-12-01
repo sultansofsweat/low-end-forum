@@ -38,7 +38,7 @@
 Please make sure to read the release notes on Github for further actions required!</p>
 <hr>
 <?php
-	echo("<pre>LOW END FORUM SOFTWARE UPGRADE - VERSION 1.3a\n\n");
+	echo("<pre>LOW END FORUM SOFTWARE UPGRADE - VERSION 1.4\n\n");
 	echo("Checking for presence of emoticon directory...");
 	$emoticon_dir_exists=false;
 	if(file_exists("/var/www/lef-db/emoticons") && is_dir("/var/www/lef-db/emoticons"))
@@ -155,6 +155,20 @@ Please make sure to read the release notes on Github for further actions require
 	else
 	{
 		echo("FAILED! Internal error. Try again later.\n");
+	}
+	echo("Checking for presence of INIT script...");
+	$init_script_exists=false;
+	if(file_exists("init.php"))
+	{
+		$init_script_exists=true;
+	}
+	if(empty($init_script_exists))
+	{
+		echo("NOT PRESENT.\n");
+	}
+	else
+	{
+		echo("PRESENT! Please delete the \"init.php\" script manually, it is not needed!\n");
 	}
 	echo("\nDONE ALL STEPS. Please check above for further actions needed, and manually delete this \"upgrade_software.php\" file!");
 	echo("</pre>");

@@ -8,6 +8,11 @@
 		die("<p>This system is already initialized. You can delete this script page now.</p>");
 	}
 	
+	if(file_exists("update_software.php"))
+	{
+		echo("<p><b>Software upgrade script exists!</b> The forum will not work until you delete this script!</p>");
+	}
+	
 	if(!file_exists("/var/www/lef-db/lef-init-key"))
 	{
 		$key=bin2hex(random_bytes(8));
