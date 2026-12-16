@@ -38,7 +38,7 @@
 Please make sure to read the release notes on Github for further actions required!</p>
 <hr>
 <?php
-	echo("<pre>LOW END FORUM SOFTWARE UPGRADE - VERSION 1.4\n\n");
+	echo("<pre>LOW END FORUM SOFTWARE UPGRADE - VERSION 1.5\n\n");
 	echo("Checking for presence of emoticon directory...");
 	$emoticon_dir_exists=false;
 	if(file_exists("/var/www/lef-db/emoticons") && is_dir("/var/www/lef-db/emoticons"))
@@ -169,6 +169,302 @@ Please make sure to read the release notes on Github for further actions require
 	else
 	{
 		echo("PRESENT! Please delete the \"init.php\" script manually, it is not needed!\n");
+	}
+	echo("Checking for presence of 'AutoRead' field in both forum and user database tables...");
+	$forum_exists=false;
+	$user_exists=false;
+	$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
+	$query=$db->prepare("SELECT COUNT(*) AS field_exists FROM pragma_table_info('Forums') WHERE name = 'AutoRead'");
+	$results=$query->execute();
+	while($result=$results->fetchArray(SQLITE3_ASSOC))
+	{
+		if(!empty($result["field_exists"]))
+		{
+			$forum_exists=true;
+		}
+	}
+	$results->finalize();
+	$query->close();
+	$query=$db->prepare("SELECT COUNT(*) AS field_exists FROM pragma_table_info('Users') WHERE name = 'AutoRead'");
+	$results=$query->execute();
+	while($result=$results->fetchArray(SQLITE3_ASSOC))
+	{
+		if(!empty($result["field_exists"]))
+		{
+			$user_exists=true;
+		}
+	}
+	$results->finalize();
+	$query->close();
+	echo("done.\n");
+	if($forum_exists !== true)
+	{
+		$temp_forum_statement="CREATE TABLE \"TempForums\" (
+	\"ID\"	INTEGER NOT NULL,
+	\"ForumGroup\"	INTEGER NOT NULL,
+	\"Name\"	TEXT NOT NULL,
+	\"Description\"	TEXT NOT NULL,
+	\"ViewLevel\"	INTEGER NOT NULL,
+	\"ViewOverride\"	TEXT NOT NULL,
+	\"ModLevel\"	INTEGER NOT NULL,
+	\"ModOverride\"	TEXT NOT NULL,
+	\"PostLevel\"	INTEGER NOT NULL,
+	\"PostOverride\"	TEXT NOT NULL,
+	\"ShowToAll\"	INTEGER NOT NULL DEFAULT 0,
+	\"PinnedTopic\"	INTEGER,
+	PRIMARY KEY(\"ID\")
+)";
+		$forum_statement="CREATE TABLE \"Forums\" (
+	\"ID\"	INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
+	\"ForumGroup\"	INTEGER NOT NULL,
+	\"Name\"	TEXT NOT NULL,
+	\"Description\"	TEXT NOT NULL,
+	\"ViewLevel\"	INTEGER NOT NULL,
+	\"ViewOverride\"	TEXT NOT NULL,
+	\"ModLevel\"	INTEGER NOT NULL,
+	\"ModOverride\"	TEXT NOT NULL,
+	\"PostLevel\"	INTEGER NOT NULL,
+	\"PostOverride\"	TEXT NOT NULL,
+	\"ShowToAll\"	INTEGER NOT NULL DEFAULT 0,
+	\"PinnedTopic\"	INTEGER,
+	\"AutoRead\"	INTEGER NOT NULL DEFAULT 0,
+	FOREIGN KEY(\"ForumGroup\") REFERENCES \"ForumGroups\"(\"ID\") ON DELETE RESTRICT ON UPDATE CASCADE,
+	FOREIGN KEY(\"PinnedTopic\") REFERENCES \"Topics\"(\"ID\") ON DELETE SET NULL ON UPDATE CASCADE
+)";
+		echo("Backing up database prior to schema change...");
+		$debug=@copy("/var/www/lef-db/database.sqlite","/var/www/lef-db/database-BEFORE_UPDATE_ON_FORUM.sqlite");
+		if($debug === true)
+		{
+			echo("done.\n");
+		}
+		else
+		{
+			echo("FAILED. You won't be able to rollback if a problem occurs!\n");
+		}
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READWRITE);
+		
+		echo("Getting internal forum counter...");
+		$sqlite_seq=0;
+		$query=$db->prepare("SELECT seq FROM sqlite_sequence WHERE name = ?");
+		$query->bindValue(1,"Forums",SQLITE3_TEXT);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			$sqlite_seq=$result["seq"];
+		}
+		$results->finalize();
+		$query->close();
+		echo("done. Forum counter is $sqlite_seq.\nAdding temporary forum table...");
+		$debug=$db->exec($temp_forum_statement);
+		if($debug === true)
+		{
+			echo("done.\nCopying forum information to temporary table...");
+			$debug=$db->exec("INSERT INTO tempforums(id,forumgroup,name,description,viewlevel,viewoverride,modlevel,modoverride,postlevel,postoverride,showtoall,pinnedtopic) SELECT * FROM forums");
+			if($debug === true)
+			{
+				echo("done.\nDropping existing forum table...");
+				$debug=$db->exec("DROP TABLE \"Forums\"");
+				if($debug === true)
+				{
+					echo("done.\nCreating new forum table with updated schema...");
+					$debug=$db->exec($forum_statement);
+					if($debug === true)
+					{
+						echo("done.\nCopying data back from temporary storage...");
+						$debug=$db->exec("INSERT INTO forums(id,forumgroup,name,description,viewlevel,viewoverride,modlevel,modoverride,postlevel,postoverride,showtoall,pinnedtopic) SELECT * FROM tempforums");
+						if($debug === true)
+						{
+							echo("done.\nDeleting temporary forum table...");
+							$debug=$db->exec("DROP TABLE \"TempForums\"");
+							if($debug === true)
+							{
+								echo("done.\n");
+							}
+							else
+							{
+								echo("FAILED.\n");
+							}
+							echo("Ensuring forum counter is up to date...");
+							$query=$db->prepare("REPLACE INTO sqlite_sequence(name,seq) VALUES (?,?)");
+							$query->bindValue(1,"Forums",SQLITE3_TEXT);
+							$query->bindValue(2,$sqlite_seq,SQLITE3_INTEGER);
+							$debug=$query->execute();
+							$query->close();
+							if($debug === true)
+							{
+								echo("done.\n");
+							}
+							else
+							{
+								echo("FAILED.\n");
+							}
+						}
+						else
+						{
+							echo("FAILED. There WILL be problems, you need to rollback your database!!!\nDeleting temporary forum table...SKIPPED.\nEnsuring forum counter is up to date...SKIPPED.\n");
+						}
+					}
+					else
+					{
+						echo("FAILED. There WILL be problems, you need to rollback your database!!!\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary forum table...SKIPPED.\nEnsuring forum counter is up to date...SKIPPED.\n");
+					}
+				}
+				else
+				{
+					echo("FAILED.\nCreating new forum table with updated schema...SKIPPED.\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary forum table...SKIPPED.\nEnsuring forum counter is up to date...SKIPPED.\n");
+				}
+			}
+			else
+			{
+				echo("FAILED.\nDropping existing forum table...SKIPPED.\nCreating new forum table with updated schema...SKIPPED.\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary forum table...SKIPPED.\nEnsuring forum counter is up to date...SKIPPED.\n");
+			}
+		}
+		else
+		{
+			echo("FAILED.\nCopying forum information to temporary table...SKIPPED.\nDropping existing forum table...SKIPPED.\nCreating new forum table with updated schema...SKIPPED.\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary forum table...SKIPPED.\nEnsuring forum counter is up to date...SKIPPED.\n");
+		}
+		$db->close();
+	}
+	else
+	{
+		echo("Updating database schema for forum table...SKIPPED, schema already updated.\n");
+	}
+	if($user_exists !== true)
+	{
+		$temp_user_statement="CREATE TABLE \"TempUsers\" (
+	\"ID\"	INTEGER NOT NULL,
+	\"Username\"	TEXT NOT NULL,
+	\"Password\"	TEXT NOT NULL,
+	\"Joined\"	INTEGER NOT NULL,
+	\"LastLogin\"	INTEGER NOT NULL,
+	\"Level\"	INTEGER NOT NULL DEFAULT 0,
+	\"Age\"	INTEGER NOT NULL DEFAULT 0,
+	\"Location\"	TEXT NOT NULL DEFAULT '',
+	\"TZOffset\"	INTEGER NOT NULL DEFAULT 0,
+	\"Bio\"	TEXT NOT NULL DEFAULT '',
+	\"Signature\"	TEXT NOT NULL DEFAULT '',
+	\"Tag\"	INTEGER,
+	\"Avatar\"	TEXT NOT NULL DEFAULT '',
+	\"Theme\"	TEXT NOT NULL DEFAULT '',
+	\"Warnings\"	INTEGER NOT NULL DEFAULT 0,
+	PRIMARY KEY(\"ID\")
+)";
+		$user_statement="CREATE TABLE \"Users\" (
+	\"ID\"	INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
+	\"Username\"	TEXT NOT NULL,
+	\"Password\"	TEXT NOT NULL,
+	\"Joined\"	INTEGER NOT NULL,
+	\"LastLogin\"	INTEGER NOT NULL,
+	\"Level\"	INTEGER NOT NULL DEFAULT 0,
+	\"Age\"	INTEGER NOT NULL DEFAULT 0,
+	\"Location\"	TEXT NOT NULL DEFAULT '',
+	\"TZOffset\"	INTEGER NOT NULL DEFAULT 0,
+	\"Bio\"	TEXT NOT NULL DEFAULT '',
+	\"Signature\"	TEXT NOT NULL DEFAULT '',
+	\"Tag\"	INTEGER,
+	\"Avatar\"	TEXT NOT NULL DEFAULT '',
+	\"Theme\"	TEXT NOT NULL DEFAULT '',
+	\"Warnings\"	INTEGER NOT NULL DEFAULT 0,
+	\"AutoRead\"	INTEGER NOT NULL DEFAULT 0,
+	FOREIGN KEY(\"Tag\") REFERENCES \"Tags\"(\"ID\") ON DELETE SET NULL ON UPDATE CASCADE
+)";
+		echo("Backing up database prior to schema change...");
+		$debug=@copy("/var/www/lef-db/database.sqlite","/var/www/lef-db/database-BEFORE_UPDATE_ON_USER.sqlite");
+		if($debug === true)
+		{
+			echo("done.\n");
+		}
+		else
+		{
+			echo("FAILED. You won't be able to rollback if a problem occurs!\n");
+		}
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READWRITE);
+		
+		echo("Getting internal user counter...");
+		$sqlite_seq=0;
+		$query=$db->prepare("SELECT seq FROM sqlite_sequence WHERE name = ?");
+		$query->bindValue(1,"Users",SQLITE3_TEXT);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			$sqlite_seq=$result["seq"];
+		}
+		$results->finalize();
+		$query->close();
+		echo("done. User counter is $sqlite_seq.\nAdding temporary user table...");
+		$debug=$db->exec($temp_user_statement);
+		if($debug === true)
+		{
+			echo("done.\nCopying user information to temporary table...");
+			$debug=$db->exec("INSERT INTO tempusers(id,username,password,joined,lastlogin,level,age,location,tzoffset,bio,signature,tag,avatar,theme,warnings) SELECT * FROM users");
+			if($debug === true)
+			{
+				echo("done.\nDropping existing user table...");
+				$debug=$db->exec("DROP TABLE \"Users\"");
+				if($debug === true)
+				{
+					echo("done.\nCreating new user table with updated schema...");
+					$debug=$db->exec($user_statement);
+					if($debug === true)
+					{
+						echo("done.\nCopying data back from temporary storage...");
+						$debug=$db->exec("INSERT INTO users(id,username,password,joined,lastlogin,level,age,location,tzoffset,bio,signature,tag,avatar,theme,warnings) SELECT * FROM tempusers");
+						if($debug === true)
+						{
+							echo("done.\nDeleting temporary user table...");
+							$debug=$db->exec("DROP TABLE \"TempUsers\"");
+							if($debug === true)
+							{
+								echo("done.\n");
+							}
+							else
+							{
+								echo("FAILED.\n");
+							}
+							echo("Ensuring user counter is up to date...");
+							$query=$db->prepare("REPLACE INTO sqlite_sequence(name,seq) VALUES (?,?)");
+							$query->bindValue(1,"Users",SQLITE3_TEXT);
+							$query->bindValue(2,$sqlite_seq,SQLITE3_INTEGER);
+							$debug=$query->execute();
+							$query->close();
+							if($debug === true)
+							{
+								echo("done.\n");
+							}
+							else
+							{
+								echo("FAILED.\n");
+							}
+						}
+						else
+						{
+							echo("FAILED. There WILL be problems, you need to rollback your database!!!\nDeleting temporary user table...SKIPPED.\nEnsuring user counter is up to date...SKIPPED.\n");
+						}
+					}
+					else
+					{
+						echo("FAILED. There WILL be problems, you need to rollback your database!!!\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary user table...SKIPPED.\nEnsuring user counter is up to date...SKIPPED.\n");
+					}
+				}
+				else
+				{
+					echo("FAILED.\nCreating new user table with updated schema...SKIPPED.\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary user table...SKIPPED.\nEnsuring user counter is up to date...SKIPPED.\n");
+				}
+			}
+			else
+			{
+				echo("FAILED.\nDropping existing user table...SKIPPED.\nCreating new user table with updated schema...SKIPPED.\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary user table...SKIPPED.\nEnsuring user counter is up to date...SKIPPED.\n");
+			}
+		}
+		else
+		{
+			echo("FAILED.\nCopying user information to temporary table...SKIPPED.\nDropping existing user table...SKIPPED.\nCreating new user table with updated schema...SKIPPED.\nCopying data back from temporary storage...SKIPPED.\nDeleting temporary user table...SKIPPED.\nEnsuring user counter is up to date...SKIPPED.\n");
+		}
+		$db->close();
+	}
+	else
+	{
+		echo("Updating database schema for user table...SKIPPED, schema already updated.\n");
 	}
 	echo("\nDONE ALL STEPS. Please check above for further actions needed, and manually delete this \"upgrade_software.php\" file!");
 	echo("</pre>");
