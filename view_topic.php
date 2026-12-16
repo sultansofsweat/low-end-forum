@@ -14,6 +14,8 @@
 	$topic_info=array();
 	$formal_polls=array();
 	$informal_polls=array();
+	$selections=array();
+	$itemlists=array();
 	
 	$is_viewable=false;
 	$is_postable=false;
@@ -82,6 +84,7 @@
 	$informal_polls=get_polls($topic_id,false);
 	$formal_polls=get_polls($topic_id,true);
 	$selections=get_selections_for_topic($topic_id);
+	$itemlists=get_item_lists_for_topic($topic_id);
 	
 	$posts=array();
 	foreach($topic_info["Posts"] as $id=>$post)
@@ -217,6 +220,14 @@ Last post made on: <?php echo print_date($topic_info["LastPost"]); ?>
 	else
 	{
 		echo(" | <span style=\"text-decoration:line-through;\">Create an option selector on this topic</span>");
+	}
+	if($user_level >= 6 && $is_postable === true)
+	{
+		echo(" | <a href=\"create_itemlist.php?topic_id=$topic_id\">Create an item list on this topic</a>");
+	}
+	else
+	{
+		echo(" | <span style=\"text-decoration:line-through;\">Create an item list on this topic</span>");
 	}
 	if($is_moderator === true)
 	{
@@ -423,6 +434,48 @@ Last post made on: <?php echo print_date($topic_info["LastPost"]); ?>
 					}
 				}
 				echo("</td>");
+				echo("</tr>");
+			}
+			echo("</table>");
+			echo("<p></p>");
+		}
+		if(count($itemlists) > 0)
+		{
+			echo("<table>");
+			echo("<tr>");
+			echo("<th colspan=\"7\">ITEM LISTS Associated With This Post</th>");
+			echo("</tr>");
+			echo("<tr>");
+			echo("<td style=\"text-align:center;\"></td>");
+			echo("<td style=\"text-align:center;\">Title</td>");
+			echo("<td style=\"text-align:center;\">Created By</td>");
+			echo("<td style=\"text-align:center;\"># Items</td>");
+			echo("<td style=\"text-align:center;\">Created</td>");
+			echo("<td style=\"text-align:center;\">Last Updated</td>");
+			echo("<td style=\"text-align:center;\">Status</td>");
+			echo("</tr>");
+			foreach($itemlists as $list_id=>$list)
+			{
+				$bgcolour="rgba(255,255,255,0);";
+				if(!empty($list["Deleted"]))
+				{
+					$bgcolour="rgba(255,0,0,0.2);";
+				}
+				echo("<tr>");
+				echo("<td style=\"background-color:$bgcolour\"><a href=\"view_item_list.php?id=$list_id\">View this list</a></td>");
+				echo("<td style=\"background-color:$bgcolour\"><b>" . $list["Title"] . "</b></td>");
+				echo("<td style=\"background-color:$bgcolour\">" . display_username($list["Creator"]) . "</td>");
+				echo("<td style=\"background-color:$bgcolour\">" . $list["OptionCount"] . "</td>");
+				echo("<td style=\"background-color:$bgcolour\">" . print_date($list["Created"]) . "</td>");
+				echo("<td style=\"background-color:$bgcolour\">" . print_date($list["LastUpdated"]) . "</td>");
+				if($list["Open"] == 1)
+				{
+					echo("<td style=\"background-color:$bgcolour\"><b><span style=\"color:#00FF00;\">OPEN</span></b></td>");
+				}
+				else
+				{
+					echo("<td style=\"background-color:$bgcolour\"><b><span style=\"color:#FF0000;\">CLOSED</span></b></td>");
+				}
 				echo("</tr>");
 			}
 			echo("</table>");

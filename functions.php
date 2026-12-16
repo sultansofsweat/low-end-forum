@@ -413,6 +413,10 @@
 				foreach($all_topics as $topic_id=>$topic_info)
 				{
 					$forum=$topic_info["Forum"];
+					if(empty($forum_info[$forum]))
+					{
+						continue;
+					}
 					$posts=$topic_info["Posts"];
 					
 					$forum_info[$forum]["TopicCount"]++;
@@ -1658,5 +1662,100 @@
 		{
 			return false;
 		}
+	}
+	
+	function get_item_lists_for_topic($topic_id)
+	{
+		$lists=array();
+		
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
+		
+		$query=$db->prepare("SELECT id,title,creator,created,lastupdated,open,deleted FROM itemlists WHERE topic = ?");
+		$query->bindValue(1,$topic_id,SQLITE3_INTEGER);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			if(get_user_level($_SESSION['user_id']) < 8 && $result["Deleted"] == 1)
+			{
+				continue;
+			}
+			$list=array();
+			foreach($result as $key=>$value)
+			{
+				$list[$key]=$value;
+			}
+			$list["OptionCount"]=0;
+			$lists[$result["ID"]]=$list;
+		}
+		$results->finalize();
+		$query->close();
+		
+		$list_id=0;
+		$query=$db->prepare("SELECT id FROM itemlistitems WHERE listid = ?");
+		$query->bindParam(1,$list_id,SQLITE3_INTEGER);
+		foreach(array_keys($lists) as $list_id)
+		{
+			$results=$query->execute();
+			while($result=$results->fetchArray(SQLITE3_ASSOC))
+			{
+				$lists[$list_id]["OptionCount"]++;
+			}
+			$results->finalize();
+			$query->reset();
+		}
+		$query->close();
+		
+		$db->close();
+		
+		return($lists);
+	}
+	
+	function get_list_details($list_id)
+	{
+		$list=array();
+		
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
+		
+		$query=$db->prepare("SELECT topic,title,creator,created,lastupdated,open,deleted FROM itemlists WHERE id = ?");
+		$query->bindValue(1,$list_id,SQLITE3_INTEGER);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			if(get_user_level($_SESSION['user_id']) < 8 && $result["Deleted"] == 1)
+			{
+				continue;
+			}
+			foreach($result as $key=>$value)
+			{
+				$list[$key]=$value;
+			}
+		}
+		$results->finalize();
+		$query->close();
+		
+		$db->close();
+		
+		return($list);
+	}
+	
+	function get_list_options($list_id)
+	{
+		$options=array();
+		
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
+		
+		$query=$db->prepare("SELECT id,name,tentativeusers,committedusers,deleted FROM itemlistitems WHERE listid = ?");
+		$query->bindValue(1,$list_id,SQLITE3_INTEGER);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			$options[$result["ID"]]=array("Name"=>$result["Name"],"TentativeUsers"=>array_keys(unserialize($result["TentativeUsers"])),"CommittedUsers"=>array_keys(unserialize($result["CommittedUsers"])),"Deleted"=>$result["Deleted"]);
+		}
+		$results->finalize();
+		$query->close();
+		
+		$db->close();
+		
+		return($options);
 	}
 ?>
