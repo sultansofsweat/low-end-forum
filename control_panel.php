@@ -1088,7 +1088,7 @@
 			echo("</tr>");
 			echo("<tr>");
 			echo("<th style=\"text-align:right;\">Software Version Information</th>");
-			echo("<td>Low End Forum software version <b>1.5</b><br>Release date: December 16 2026<br>This software is copyright &copy; 2026 <a target=\"_blank\" href=\"https://github.com/sultansofsweat\">sultansofsweat</a>.</td>");
+			echo("<td>Low End Forum software version <b>1.6</b><br>Release date: December 16 2026<br>This software is copyright &copy; 2026 <a target=\"_blank\" href=\"https://github.com/sultansofsweat\">sultansofsweat</a>.</td>");
 			echo("</tr>");
 			break;
 			
