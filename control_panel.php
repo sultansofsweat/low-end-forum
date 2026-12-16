@@ -112,11 +112,17 @@
 			case "user-settings":
 			$tzoffset=preg_replace("/[^0-9\-]/","",$_POST['tzoffset']);
 			$theme=preg_replace("/[^a-z\.]/","",$_POST['theme']);
+			$autoread=0;
+			if(!empty($_POST['autoread']))
+			{
+				$autoread=1;
+			}
 			$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READWRITE);
-			$query=$db->prepare("UPDATE users SET tzoffset = ?,theme = ? WHERE id = ?");
+			$query=$db->prepare("UPDATE users SET tzoffset = ?,theme = ?,autoread = ? WHERE id = ?");
 			$query->bindValue(1,$tzoffset,SQLITE3_TEXT);
 			$query->bindValue(2,$theme,SQLITE3_TEXT);
-			$query->bindValue(3,$_SESSION['user_id'],SQLITE3_INTEGER);
+			$query->bindValue(3,$autoread,SQLITE3_INTEGER);
+			$query->bindValue(4,$_SESSION['user_id'],SQLITE3_INTEGER);
 			$query->execute();
 			$query->close();
 			$db->close();
@@ -288,8 +294,13 @@
 					$modoverride[]=$user;
 				}
 			}
+			$autoread=0;
+			if(!empty($_POST['autoread']))
+			{
+				$autoread=1;
+			}
 			$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READWRITE);
-			$query=$db->prepare("INSERT INTO forums(name,description,forumgroup,viewlevel,viewoverride,postlevel,postoverride,modlevel,modoverride) VALUES (?,?,?,?,?,?,?,?,?)");
+			$query=$db->prepare("INSERT INTO forums(name,description,forumgroup,viewlevel,viewoverride,postlevel,postoverride,modlevel,modoverride,autoread) VALUES (?,?,?,?,?,?,?,?,?,?)");
 			$query->bindValue(1,$name,SQLITE3_TEXT);
 			$query->bindValue(2,$description,SQLITE3_TEXT);
 			$query->bindValue(3,$group_id,SQLITE3_INTEGER);
@@ -299,6 +310,7 @@
 			$query->bindValue(7,serialize($postoverride),SQLITE3_TEXT);
 			$query->bindValue(8,$modlevel,SQLITE3_INTEGER);
 			$query->bindValue(9,serialize($modoverride),SQLITE3_TEXT);
+			$query->bindValue(10,$autoread,SQLITE3_INTEGER);
 			$query->execute();
 			$query->close();
 			$db->close();
@@ -814,7 +826,12 @@
 			{
 				echo("<option value=\"$file\">$name</option>");
 			}
-			echo("</select><br><br><input type=\"submit\" value=\"Save\"></form></td>");
+			echo("</select><br><br><input type=\"checkbox\" name=\"autoread\" value=\"y\"");
+			if($user_details["AutoRead"] == 1)
+			{
+				echo(" checked=\"checked\"");
+			}
+			echo("> Mark posts as read automatically after viewing topics<br><br><input type=\"submit\" value=\"Save\"></form></td>");
 			break;
 			
 			case "login":
@@ -925,7 +942,7 @@
 			{
 				echo("<option value=\"$level\">$text</option>");
 			}
-			echo("</select><br>List of users that can <b>moderate</b> regardless of user level (comma separated list of <b>user IDs</b>): <input type=\"text\" name=\"modoverride\"><br><br><input type=\"submit\" value=\"Add\"></form></td>");
+			echo("</select><br>List of users that can <b>moderate</b> regardless of user level (comma separated list of <b>user IDs</b>): <input type=\"text\" name=\"modoverride\"><br><br><input type=\"checkbox\" name=\"autoread\" value=\"y\"> Allow posts to be automatically marked as read by users<br><br><input type=\"submit\" value=\"Add\"></form></td>");
 			echo("</tr>");
 			echo("<tr>");
 			echo("<th style=\"text-align:right;\">Edit Forum</th>");

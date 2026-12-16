@@ -33,7 +33,7 @@
 		
 		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
 		
-		$query=$db->prepare("SELECT username,joined,lastlogin,level,age,location,tzoffset,bio,signature,tag,avatar,theme FROM users WHERE id = ?");
+		$query=$db->prepare("SELECT username,joined,lastlogin,level,age,location,tzoffset,bio,signature,tag,avatar,theme,autoread FROM users WHERE id = ?");
 		$query->bindValue(1,$user_id,SQLITE3_INTEGER);
 		$results=$query->execute();
 		while($result=$results->fetchArray(SQLITE3_ASSOC))
@@ -1592,5 +1592,71 @@
 		$db->close();
 		
 		return($details);
+	}
+	
+	function get_user_autoread($user_id=NULL)
+	{
+		if(empty($user_id) && !empty($_SESSION['user_id']))
+		{
+			$user_id=$_SESSION['user_id'];
+		}
+		else
+		{
+			return 0;
+		}
+		
+		$autoread=0;
+		
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
+		
+		$query=$db->prepare("SELECT autoread FROM users WHERE id = ?");
+		$query->bindValue(1,$user_id,SQLITE3_INTEGER);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			$autoread=$result["AutoRead"];
+		}
+		$results->finalize();
+		$query->close();
+		
+		$db->close();
+		
+		return($autoread);
+	}
+	
+	function get_forum_autoread($forum_id)
+	{
+		$autoread=0;
+		
+		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
+		
+		$query=$db->prepare("SELECT autoread FROM forums WHERE id = ?");
+		$query->bindValue(1,$forum_id,SQLITE3_INTEGER);
+		$results=$query->execute();
+		while($result=$results->fetchArray(SQLITE3_ASSOC))
+		{
+			$autoread=$result["AutoRead"];
+		}
+		$results->finalize();
+		$query->close();
+		
+		$db->close();
+		
+		return($autoread);
+	}
+	
+	function auto_mark_read($forum_id)
+	{
+		$user_autoread=get_user_autoread();
+		$forum_autoread=get_forum_autoread($forum_id);
+		
+		if($user_autoread == 1 && $forum_autoread == 1)
+		{
+			return true;
+		}
+		else
+		{
+			return false;
+		}
 	}
 ?>

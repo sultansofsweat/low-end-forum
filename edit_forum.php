@@ -49,12 +49,12 @@
 	{
 		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
 			
-		$query=$db->prepare("SELECT name,description,forumgroup,viewlevel,viewoverride,postlevel,postoverride,modlevel,modoverride,showtoall FROM forums WHERE id = ?");
+		$query=$db->prepare("SELECT name,description,forumgroup,viewlevel,viewoverride,postlevel,postoverride,modlevel,modoverride,showtoall,autoread FROM forums WHERE id = ?");
 		$query->bindValue(1,$forum_id,SQLITE3_INTEGER);
 		$results=$query->execute();
 		while($result=$results->fetchArray(SQLITE3_ASSOC))
 		{
-			$forum_info=array("Name"=>$result["Name"],"Description"=>$result["Description"],"ForumGroup"=>$result["ForumGroup"],"ShowToAll"=>$result["ShowToAll"],"ViewLevel"=>$result["ViewLevel"],"ViewOverride"=>unserialize($result["ViewOverride"]),"PostLevel"=>$result["PostLevel"],"PostOverride"=>unserialize($result["PostOverride"]),"ModLevel"=>$result["ModLevel"],"ModOverride"=>unserialize($result["ModOverride"]));
+			$forum_info=array("Name"=>$result["Name"],"Description"=>$result["Description"],"ForumGroup"=>$result["ForumGroup"],"ShowToAll"=>$result["ShowToAll"],"ViewLevel"=>$result["ViewLevel"],"ViewOverride"=>unserialize($result["ViewOverride"]),"PostLevel"=>$result["PostLevel"],"PostOverride"=>unserialize($result["PostOverride"]),"ModLevel"=>$result["ModLevel"],"ModOverride"=>unserialize($result["ModOverride"]),"AutoRead"=>$result["AutoRead"]);
 		}
 		$results->finalize();
 		$query->close();
@@ -64,7 +64,7 @@
 	
 	if(empty($forum_info))
 	{
-		$forum_info=array("Name"=>"","Description"=>"","ForumGroup"=>-1,"ShowToAll"=>-1,"ViewLevel"=>-1,"ViewOverride"=>array(),"PostLevel"=>-1,"PostOverride"=>array(),"ModLevel"=>-1,"ModOverride"=>array());
+		$forum_info=array("Name"=>"","Description"=>"","ForumGroup"=>-1,"ShowToAll"=>-1,"ViewLevel"=>-1,"ViewOverride"=>array(),"PostLevel"=>-1,"PostOverride"=>array(),"ModLevel"=>-1,"ModOverride"=>array(),"AutoRead"=>0);
 	}
 	
 	if(!empty($_POST['s']))
@@ -82,6 +82,11 @@
 		$viewoverride=array();
 		$postoverride=array();
 		$modoverride=array();
+		$autoread=0;
+		if(!empty($_POST['autoread']))
+		{
+			$autoread=1;
+		}
 		$users=get_all_users();
 		foreach($rawviewoverride as $user)
 		{
@@ -110,7 +115,7 @@
 		
 		$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READWRITE);
 		
-		$query=$db->prepare("UPDATE forums SET name = ?,description = ?,forumgroup = ?,viewlevel = ?,viewoverride = ?,postlevel = ?,postoverride = ?,modlevel = ?,modoverride = ? WHERE id = ?");
+		$query=$db->prepare("UPDATE forums SET name = ?,description = ?,forumgroup = ?,viewlevel = ?,viewoverride = ?,postlevel = ?,postoverride = ?,modlevel = ?,modoverride = ?,autoread = ? WHERE id = ?");
 		$query->bindValue(1,$name,SQLITE3_TEXT);
 		$query->bindValue(2,$description,SQLITE3_TEXT);
 		$query->bindValue(3,$group_id,SQLITE3_INTEGER);
@@ -120,7 +125,8 @@
 		$query->bindValue(7,serialize($postoverride),SQLITE3_TEXT);
 		$query->bindValue(8,$modlevel,SQLITE3_INTEGER);
 		$query->bindValue(9,serialize($modoverride),SQLITE3_TEXT);
-		$query->bindValue(10,$forum_id,SQLITE3_INTEGER);
+		$query->bindValue(10,$autoread,SQLITE3_INTEGER);
+		$query->bindValue(11,$forum_id,SQLITE3_INTEGER);
 		$query->execute();
 		$query->close();
 		
@@ -246,6 +252,7 @@ Select minimum user type to <b>moderate</b> forum: <select name="modlevel" requi
 ?>
 </select><br>
 List of users that can <b>moderate</b> regardless of user level (comma separated list of <b>user IDs</b>): <input type="text" name="modoverride" value="<?php echo implode(",",$forum_info["ModOverride"]); ?>"><br><br>
+<input type="checkbox" name="autoread" value="y" <?php if($forum_info["AutoRead"] == 1) { echo "checked=\"checked\""; } ?>> Allow posts to be automatically marked as read by users<br><br>
 <input type="submit" value="Edit forum">
 </form>
 </td>
