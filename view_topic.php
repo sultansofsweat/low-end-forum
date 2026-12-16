@@ -45,6 +45,7 @@
 	$topic_info=get_topic($topic_id);
 	
 	$forum_info=array();
+	$auto_mark_read=auto_mark_read($topic_info["Forum"]);
 	
 	$db=new SQLite3("/var/www/lef-db/database.sqlite",SQLITE3_OPEN_READONLY);
 			
@@ -184,7 +185,15 @@ Last post made on: <?php echo print_date($topic_info["LastPost"]); ?>
 <tr>
 <td>
 <?php
-	echo("<a href=\"view_forum.php?forum_id=" . $topic_info["Forum"] . "\">Back to parent forum</a> | <a href=\"view_topic.php?topic_id=$topic_id&mark_read=y\">Mark all posts as read</a>");
+	echo("<a href=\"view_forum.php?forum_id=" . $topic_info["Forum"] . "\">Back to parent forum</a> | ");
+	if($auto_mark_read === false)
+	{
+		echo("<a href=\"view_topic.php?topic_id=$topic_id&mark_read=y\">Mark all posts as read</a>");
+	}
+	else
+	{
+		echo("<span style=\"text-decoration:line-through;\">Mark all posts as read</span>");
+	}
 	if($is_postable === true)
 	{
 		echo(" | <a href=\"post_reply.php?topic_id=$topic_id\">Reply to this topic</a>");
@@ -493,7 +502,7 @@ Last post made on: <?php echo print_date($topic_info["LastPost"]); ?>
 				{
 					echo("<span style=\"text-decoration:line-through;\">Reply to this post</span>");
 				}
-				if(!in_array($_SESSION['user_id'],$post["ReadBy"]))
+				if(!in_array($_SESSION['user_id'],$post["ReadBy"]) && $auto_mark_read === false)
 				{
 					echo(" | <a href=\"view_topic.php?topic_id=$topic_id&mark_read=$id\">Mark as read</a>");
 				}
@@ -541,3 +550,9 @@ Last post made on: <?php echo print_date($topic_info["LastPost"]); ?>
 ?>
 </body>
 </html>
+<?php
+	if($auto_mark_read === true)
+	{
+		mark_posts_as_read($topic_id,array_keys($posts));
+	}
+?>
