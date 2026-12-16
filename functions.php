@@ -1257,7 +1257,7 @@
 		
 		foreach($posts as $post_id)
 		{
-			if(!in_array($_SESSION['user_id'],$topic_info["Posts"][$post_id]["ReadBy"]))
+			if(!in_array($_SESSION['user_id'],$topic_info["Posts"][$post_id]["ReadBy"]) && $topic_info["Posts"][$post_id]["Approved"] == 1 && $topic_info["Posts"][$post_id]["Deleted"] == 0)
 			{
 				$topic_info["Posts"][$post_id]["ReadBy"][]=$_SESSION['user_id'];
 			}
@@ -1287,7 +1287,7 @@
 		
 		foreach($posts as $post_id)
 		{
-			if(!in_array($_SESSION['user_id'],$topic_info["Posts"][$post_id]["ReadBy"]))
+			if(!in_array($_SESSION['user_id'],$topic_info["Posts"][$post_id]["ReadBy"]) && $topic_info["Posts"][$post_id]["Approved"] == 1 && $topic_info["Posts"][$post_id]["Deleted"] == 0)
 			{
 				$topic_info["Posts"][$post_id]["ReadBy"][]=$_SESSION['user_id'];
 			}
@@ -1398,7 +1398,7 @@
 		
 		foreach($posts as $post_id)
 		{
-			if($thread_info["Posts"][$post_id]["User"] != $_SESSION['user_id'] && $thread_info["Posts"][$post_id]["ReadBy"] === false)
+			if($thread_info["Posts"][$post_id]["User"] != $_SESSION['user_id'] && $thread_info["Posts"][$post_id]["ReadBy"] === false && $thread_info["Posts"][$post_id]["Deleted"] == 0)
 			{
 				$thread_info["Posts"][$post_id]["ReadBy"]=true;
 			}
