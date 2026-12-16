@@ -290,7 +290,7 @@ Please make sure to read the release notes on Github for further actions require
 							$query->bindValue(2,$sqlite_seq,SQLITE3_INTEGER);
 							$debug=$query->execute();
 							$query->close();
-							if($debug === true)
+							if($debug !== false)
 							{
 								echo("done.\n");
 							}
@@ -427,7 +427,7 @@ Please make sure to read the release notes on Github for further actions require
 							$query->bindValue(2,$sqlite_seq,SQLITE3_INTEGER);
 							$debug=$query->execute();
 							$query->close();
-							if($debug === true)
+							if($debug !== false)
 							{
 								echo("done.\n");
 							}
